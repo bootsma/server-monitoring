@@ -1,5 +1,7 @@
 # Monitoring Stack
 
+For a shared Prometheus and Grafana deployment, use the [central monitoring guide](CENTRAL_MONITORING.md).
+
 ## Requirements
 
 - Docker

@@ -3,6 +3,10 @@ Author: Gregory J. Bootsma (and copilot)
 
 Monitoring stack for GPU servers.
 
+For multiple Proxmox hosts or VMs, see [central monitoring and exporter-only
+installation](docs/CENTRAL_MONITORING.md). The commands below describe the
+original single-host setup.
+
 Components:
 - Prometheus
 - Grafana

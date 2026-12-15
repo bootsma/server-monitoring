@@ -1,0 +1,43 @@
+groups:
+  - name: backup-storage
+    rules:
+      - alert: ProxmoxStoragePoolCapacityHigh
+        expr: |
+          (willie_storage_pool_used_percent{job="node"} >= 90)
+          and on (job, instance)
+          (time() - willie_status_collected_timestamp_seconds{job="node"} < 1800)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.pool }} on {{ $labels.instance }} is at least 90% used"
+
+      - alert: WillieStatusTelemetryMissing
+        expr: |
+          up{job="node",willie_status="enabled"} == 1
+          unless on (job, instance)
+          (time() - willie_status_collected_timestamp_seconds{job="node"} < 1800)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Willie status is missing or stale on {{ $labels.instance }}"
+
+      - alert: WillieVmBackupMissingOrOld
+        expr: |
+          (willie_vm_backup_present{job="node"} == 0 or willie_vm_backup_age_seconds{job="node"} > 172800)
+          and on (job, instance)
+          (time() - willie_status_collected_timestamp_seconds{job="node"} < 1800)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VM {{ $labels.vmid }} on {{ $labels.instance }} has no recent observable backup"
+
+      - alert: WillieVerificationFailed
+        expr: willie_verify_result{job="node"} == 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The last reported Willie verification failed on {{ $labels.instance }}"

@@ -1,0 +1,52 @@
+rule_files:
+  - ../prometheus/rules/infrastructure.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="host:9100"}'
+        values: '0+0x16'
+      - series: 'up{job="dcgm",instance="healthy:9400"}'
+        values: '1+0x16'
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host:9100",mountpoint="/data",fstype="ext4"}'
+        values: '9+0x16'
+      - series: 'node_filesystem_size_bytes{job="node",instance="host:9100",mountpoint="/data",fstype="ext4"}'
+        values: '100+0x16'
+      - series: 'node_filesystem_readonly{job="node",instance="host:9100",mountpoint="/data",fstype="ext4"}'
+        values: '0+0x16'
+      - series: 'node_hwmon_temp_celsius{job="node",instance="host:9100",chip="cpu",sensor="temp1"}'
+        values: '86+0x16'
+      - series: 'node_hwmon_sensor_label{job="node",instance="host:9100",chip="cpu",sensor="temp1",label="Package id 0"}'
+        values: '1+0x16'
+      - series: 'node_hwmon_temp_celsius{job="node",instance="host:9100",chip="board",sensor="temp1"}'
+        values: '90+0x16'
+      - series: 'DCGM_FI_DEV_GPU_TEMP{job="dcgm",instance="host:9400",gpu="0"}'
+        values: '86+0x16'
+      - series: 'DCGM_FI_DEV_GPU_TEMP{job="dcgm",instance="host:9400",gpu="1"}'
+        values: '9223372036854775794+0x16'
+    alert_rule_test:
+      - alertname: ExporterUnavailable
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: ExporterUnavailable
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {job: node, instance: 'host:9100', severity: warning}
+            exp_annotations: {summary: 'node exporter on host:9100 is unreachable'}
+      - alertname: FilesystemSpaceLow
+        eval_time: 15m
+        exp_alerts:
+          - exp_labels: {job: node, instance: 'host:9100', mountpoint: /data, fstype: ext4, severity: warning}
+            exp_annotations: {summary: 'host:9100 has less than 10% space available on /data'}
+      - alertname: CpuTemperatureHigh
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {job: node, instance: 'host:9100', chip: cpu, sensor: temp1, severity: warning}
+            exp_annotations: {summary: 'CPU sensor temp1 on host:9100 has exceeded 85°C'}
+      - alertname: GpuTemperatureHigh
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {job: dcgm, instance: 'host:9400', gpu: '0', severity: warning}
+            exp_annotations: {summary: 'GPU 0 on host:9400 has exceeded 85°C'}
