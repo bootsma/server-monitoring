@@ -1,0 +1,24 @@
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.textfile.directory=/host/var/lib/node_exporter/textfile_collector
+      - --web.listen-address=${EXPORTER_BIND_ADDRESS:-127.0.0.1}:9100
+    volumes:
+      - /:/host:ro,rslave
+
+  dcgm-exporter:
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:latest
+    restart: unless-stopped
+    profiles: [gpu]
+    cap_add:
+      - SYS_ADMIN
+    runtime: nvidia
+    ports:
+      - "${EXPORTER_BIND_ADDRESS:-127.0.0.1}:9400:9400"

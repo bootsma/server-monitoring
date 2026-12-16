@@ -1,0 +1,41 @@
+groups:
+  - name: infrastructure
+    rules:
+      - alert: ExporterUnavailable
+        expr: up{job=~"node|dcgm|slurm"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} exporter on {{ $labels.instance }} is unreachable"
+
+      - alert: FilesystemSpaceLow
+        expr: |
+          (
+            node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|devtmpfs|squashfs|overlay"} /
+            node_filesystem_size_bytes{job="node"} < 0.10
+          ) and node_filesystem_readonly{job="node"} == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} has less than 10% space available on {{ $labels.mountpoint }}"
+
+      - alert: CpuTemperatureHigh
+        expr: |
+          (node_hwmon_temp_celsius{job="node"} > 85)
+          and on (job, instance, chip, sensor)
+          node_hwmon_sensor_label{job="node",label=~"Package id [0-9]+|Tdie|Tctl"}
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU sensor {{ $labels.sensor }} on {{ $labels.instance }} has exceeded 85°C"
+
+      - alert: GpuTemperatureHigh
+        expr: DCGM_FI_DEV_GPU_TEMP{job="dcgm"} > 85 and DCGM_FI_DEV_GPU_TEMP{job="dcgm"} <= 150
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GPU {{ $labels.gpu }} on {{ $labels.instance }} has exceeded 85°C"

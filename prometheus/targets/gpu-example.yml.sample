@@ -1,0 +1,4 @@
+- targets: ['192.0.2.21:9400']
+  labels:
+    machine: research-vm-01
+    scope: guest

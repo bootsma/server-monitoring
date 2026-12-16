@@ -1,0 +1,8 @@
+- targets: ['192.0.2.11:9100']
+  labels:
+    machine: pve-01
+    scope: host
+- targets: ['192.0.2.21:9100']
+  labels:
+    machine: research-vm-01
+    scope: guest

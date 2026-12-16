@@ -6,3 +6,10 @@ grafana/data/
 *.log
 *.tmp
 .DS_Store
+
+# Local central monitoring configuration and credentials
+/.monitoring-secrets/
+/alertmanager/alertmanager.local.yml
+/prometheus/targets/node-*.yml
+/prometheus/targets/gpu-*.yml
+/prometheus/targets/slurm-*.yml
